@@ -22,3 +22,15 @@ Content-Type: application/json
 
 ###
 DELETE {{host}}/1
+
+###
+GET {{host}}/clientes/2/emprestimos
+
+###
+GET {{host}}/3/buscartransacoes
+
+###
+POST {{host}}/3/depositar
+Content-Type: application/json
+
+{"valor":15000}

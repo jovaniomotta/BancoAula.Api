@@ -120,4 +120,20 @@ public class ContasController : ControllerBase
     [HttpPost("{id:int}/sacar")]
     public async Task<ActionResult<ContaResponseDto>> Sacar(int id, ValorDto valor) => Ok(await _service.SacarAsync(id, valor.Valor));
 
+    /// <summary>
+    /// Realiza um depósito em uma conta bancária.
+    /// </summary>
+    /// <param name="id">Identificador da conta.</param>
+    /// <param name="valor">Valor a ser depositado.</param>
+    /// <returns>A conta atualizada após o depósito.</returns>
+    [HttpPost("{id:int}/depositar")]
+    public async Task<ActionResult<ContaResponseDto>> Depositar(int id, ValorDto valor) => Ok(await _service.DepositarAsync(id, valor.Valor));
+    /// <summary>
+    /// Obtém as transações associadas a uma conta.
+    /// </summary>
+    /// <param name="id">Identificador da conta.</param>
+    /// <returns>Dados da conta e suas transações.</returns>
+    [HttpGet("{id:int}/buscartransacoes")]
+    public async Task<ActionResult<ContaResponseDto>> GetTransacoes(int id) => Ok(await _service.GetPorIdAsync(id));
+
 }

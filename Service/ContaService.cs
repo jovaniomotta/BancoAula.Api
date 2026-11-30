@@ -1,3 +1,6 @@
+/// <summary>
+/// Fornece os serviços de operações relacionadas a contas bancárias.
+/// </summary>
 public class ContaService : IContaService
 {
     private readonly IContaRepository _repository;
@@ -35,6 +38,11 @@ public class ContaService : IContaService
 
     }
 
+    public Task<ContaResponseDto?> Get(int id)
+    {
+        return GetPorIdAsync(id);
+    }
+
     public async Task<List<ContasDto>> GetTodasAsync()
     {
         var contas = await _repository.GetTodasAsync();
@@ -60,6 +68,31 @@ public class ContaService : IContaService
     public async Task<bool> RemoverAsync(int id)
     {
         return await _repository.RemoveAsync(id);
+    }
+
+    public async Task<ContaResponseDto> DepositarAsync(int id, decimal valor)
+{
+
+    var conta = await _repository.GetPorIdAsync(id)
+        ?? throw new KeyNotFoundException($"Conta {id} não encontrada.");
+
+    conta.Saldo += valor;
+
+    conta.Transacoes.Add(new Transacao
+    {
+        Descricao = "Depósito",
+        Tipo = "Tipo Deposito",
+        Valor = valor
+    });
+
+    await _repository.AtualizarAsync(conta);
+
+    return Mapper(conta);
+}
+
+public async Task<List<Transacao>> GetTransacaosPorContaIdAsync(int id)
+    {
+        return await _repository.GetTransacaosPorContaIdAsync(id);
     }
 
     private static ContaResponseDto Mapper(Conta conta)
