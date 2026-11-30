@@ -43,4 +43,9 @@ public class ContaRepository : IContaRepository
         await _context.SaveChangesAsync();
         return conta;
     }
+
+    public async Task<List<Transacao>> GetTransacaosPorContaIdAsync(int id)
+    {
+        return await _context.Transacoes.Where(t => t.ContaId == id).ToListAsync();
+    }
 }
