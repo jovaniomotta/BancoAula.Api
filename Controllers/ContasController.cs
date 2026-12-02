@@ -54,9 +54,6 @@ public class ContasController : ControllerBase
 [ProducesResponseType(typeof(ContaResponseDto), StatusCodes.Status200OK)]
 [ProducesResponseType(StatusCodes.Status401Unauthorized)]
 [ProducesResponseType(StatusCodes.Status404NotFound)]
-    
-        
-    
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ContaResponseDto>> GetPorId(int id)=> Ok(await _service.GetPorIdAsync(id));                                                         
 
@@ -68,18 +65,17 @@ public class ContasController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ContasDto>> Criar(ContasDto nova)
     {
-        
         var tiposValidos = new[] { "Corrente", "Poupanca", "Salario" };
 
         if (!tiposValidos.Contains(nova.Tipo))
         {
             return BadRequest("Tipo de conta inválido. Use: Corrente, Poupanca ou Salario.");
         }
-        
 
         var conta = await _service.CriarAsync(nova);
         return CreatedAtAction(nameof(GetPorId), new { id = conta.Numero }, conta);
     }
+
   
 // [HttpPost("{id:int}/depositar")]
 //     public ActionResult<Conta> Depositar(int id, ValorDto valor)
