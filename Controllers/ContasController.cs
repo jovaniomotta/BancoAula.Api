@@ -66,11 +66,21 @@ public class ContasController : ControllerBase
     /// <param name="nova">Dados da conta a ser criada.</param>
     /// <returns>A conta criada.</returns>
     [HttpPost]
-    public async Task<ActionResult<ContasDto>> Criar(ContasDto nova){
-       var conta = await _service.CriarAsync(nova);
-        return CreatedAtAction(nameof(GetPorId), new {id = conta.Numero}, conta);
-    }
+    public async Task<ActionResult<ContasDto>> Criar(ContasDto nova)
+    {
+        
+        var tiposValidos = new[] { "Corrente", "Poupanca", "Salario" };
 
+        if (!tiposValidos.Contains(nova.Tipo))
+        {
+            return BadRequest("Tipo de conta inválido. Use: Corrente, Poupanca ou Salario.");
+        }
+        
+
+        var conta = await _service.CriarAsync(nova);
+        return CreatedAtAction(nameof(GetPorId), new { id = conta.Numero }, conta);
+    }
+  
 // [HttpPost("{id:int}/depositar")]
 //     public ActionResult<Conta> Depositar(int id, ValorDto valor)
 //     {
