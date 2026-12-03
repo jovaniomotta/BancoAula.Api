@@ -87,16 +87,18 @@ public class ContaService : IContaService
 
     public async Task<ContaResponseDto> DepositarAsync(int id, decimal valor)
 {
-
+     if (valor <= 0)
+            throw new ArgumentException("O valor do depósito deve ser maior que zero.");
     var conta = await _repository.GetPorIdAsync(id)
         ?? throw new KeyNotFoundException($"Conta {id} não encontrada.");
-
+     if (!conta.Ativa)
+            throw new InvalidOperationException("Não é possível depositar em uma conta inativa.");
     conta.Saldo += valor;
 
     conta.Transacoes.Add(new Transacao
     {
         Descricao = "Depósito",
-        Tipo = "Depósito",
+        Tipo = "Deposito",
         Valor = valor,
         DataHora = DateTime.UtcNow
     });
@@ -152,8 +154,10 @@ public async Task TransferirAsync(int contaOrigemId, int contaDestinoId, decimal
         await _repository.AtualizarAsync(destino);
     }
 
-        public async Task<List<Transacao>> GetExtratoAsync(int contaId, DateTime? dataInicio, DateTime? dataFim, string? tipo)
+        public async Task<List<TransacaoResponseDto>> GetExtratoAsync(int contaId, DateTime? dataInicio, DateTime? dataFim, string? tipo)
     {
+        var conta = await _repository.GetPorIdAsync(contaId)
+            ?? throw new KeyNotFoundException($"Conta com ID {contaId} não encontrada.");
         var transacoes = await _repository.GetTransacaosPorContaIdAsync(contaId);
         var query = transacoes.AsQueryable();
 
@@ -166,7 +170,9 @@ public async Task TransferirAsync(int contaOrigemId, int contaDestinoId, decimal
         if (!string.IsNullOrWhiteSpace(tipo))
             query = query.Where(t => t.Tipo.Equals(tipo, StringComparison.OrdinalIgnoreCase));
 
-        return query.OrderByDescending(t => t.DataHora).ToList();
+        return query.OrderByDescending(t => t.DataHora)
+                    .Select(t => new TransacaoResponseDto(t.Id, t.Descricao, t.Tipo, t.Valor, t.DataHora))
+            .ToList();
     }
 public async Task<List<Transacao>> GetTransacaosPorContaIdAsync(int id)
     {

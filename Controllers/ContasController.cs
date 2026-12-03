@@ -142,4 +142,27 @@ public class ContasController : ControllerBase
     [HttpGet("{id:int}/buscartransacoes")]
     public async Task<ActionResult<ContaResponseDto>> GetTransacoes(int id) => Ok(await _service.GetPorIdAsync(id));
 
+    /// <summary>
+    /// Realiza uma transferência entre duas contas bancárias.
+    /// </summary>
+    [HttpPost("transferir")]
+    public async Task<IActionResult> Transferir(TransferenciaDto transferencia)
+    {
+        await _service.TransferirAsync(transferencia.ContaOrigemId, transferencia.ContaDestinoId, transferencia.Valor);
+        return Ok(new { mensagem = "Transferência realizada com sucesso." });
+    }
+
+    /// <summary>
+    /// Obtém o extrato da conta com filtros opcionais de data e tipo.
+    /// </summary>
+    [HttpGet("{id:int}/extrato")]
+    public async Task<ActionResult<List<TransacaoResponseDto>>> GetExtrato(
+        int id,
+        [FromQuery] DateTime? dataInicio,
+        [FromQuery] DateTime? dataFim,
+        [FromQuery] string? tipo)
+    {
+        var extrato = await _service.GetExtratoAsync(id, dataInicio, dataFim, tipo);
+        return Ok(extrato);
+    }
 }
