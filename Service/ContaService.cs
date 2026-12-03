@@ -61,7 +61,15 @@ public class ContaService : IContaService
     public async Task<List<ContasDto>> GetTodasAsync()
     {
         var contas = await _repository.GetTodasAsync();
-        return contas.Select(c => new ContasDto(c.Numero, c.Tipo, c.Saldo, c.Ativa, c.ClienteId, c.AgenciaId)).ToList();
+        return contas.Select(c => new ContasDto
+        {
+            Numero = c.Numero,
+            Tipo = c.Tipo,
+            Saldo = c.Saldo,
+            Ativa = c.Ativa,
+            ClienteId = c.ClienteId,
+            AgenciaId = c.AgenciaId
+        }).ToList();
     }
     //criar conta
     public async Task<ContasDto> CriarAsync(ContasDto nova)
@@ -77,7 +85,15 @@ public class ContaService : IContaService
         };
 
         var criada = await _repository.CriarAsync(conta);
-        return new ContasDto(criada.Numero, criada.Tipo, criada.Saldo, criada.Ativa, criada.ClienteId, criada.AgenciaId);
+        return new ContasDto
+        {
+            Numero = criada.Numero,
+            Tipo = criada.Tipo,
+            Saldo = criada.Saldo,
+            Ativa = criada.Ativa,
+            ClienteId = criada.ClienteId,
+            AgenciaId = criada.AgenciaId
+        };
     }
     //deletar conta
     public async Task<bool> RemoverAsync(int id)
@@ -171,7 +187,14 @@ public async Task TransferirAsync(int contaOrigemId, int contaDestinoId, decimal
             query = query.Where(t => t.Tipo.Equals(tipo, StringComparison.OrdinalIgnoreCase));
 
         return query.OrderByDescending(t => t.DataHora)
-                    .Select(t => new TransacaoResponseDto(t.Id, t.Descricao, t.Tipo, t.Valor, t.DataHora))
+                    .Select(t => new TransacaoResponseDto
+                    {
+                        Id = t.Id,
+                        Descricao = t.Descricao,
+                        Tipo = t.Tipo,
+                        Valor = t.Valor,
+                        DataHora = t.DataHora
+                    })
             .ToList();
     }
 public async Task<List<Transacao>> GetTransacaosPorContaIdAsync(int id)

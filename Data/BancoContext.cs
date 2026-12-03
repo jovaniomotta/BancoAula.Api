@@ -34,8 +34,8 @@ public class BancoContext : IdentityDbContext<ApplicationUser>
          mb.Entity<Emprestimo>().Property(e => e.TaxaJurosMensal).HasPrecision(10, 2);
            mb.Entity<Parcela>().Property(p => p.Valor).HasPrecision(12, 2);
            mb.Entity<Emprestimo>()
-        .HasOne(e => e.Conta) // ou .HasOne<Conta>() se não houver propriedade Conta em Emprestimo
-        .WithMany()           // ou .WithMany(c => c.Emprestimos) se houver lista na Conta
+        .HasOne(e => e.Conta)
+        .WithMany()           
         .HasForeignKey(e => e.ContaId)
         .OnDelete(DeleteBehavior.Restrict);
 
