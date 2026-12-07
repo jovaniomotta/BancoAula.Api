@@ -1,3 +1,4 @@
+using BancoAula.Api.Models.Credito;
 public class Cliente{
     public int Id {get; set; }
   
@@ -12,8 +13,8 @@ public class Cliente{
 
      public string? Cidade {get; set; }
 
-     public List<Conta> Contas {get; set;} = new ();
-     
+        public List<Conta> Contas {get; set;} = new ();
+        
      public List<Emprestimo> Emprestimos {get; set;} = new ();
 
 

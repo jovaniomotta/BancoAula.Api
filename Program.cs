@@ -65,6 +65,9 @@ builder.Services.AddSwaggerGen(o =>
 builder.Services.AddScoped<IContaService, ContaService>();
 builder.Services.AddScoped<IContaRepository, ContaRepository>();
 builder.Services.AddScoped<TokenService>();
+builder.Services.AddScoped<IEmprestimoRepository, EmprestimoRepository>();
+builder.Services.AddScoped<IEmprestimoService, EmprestimoService>();
+
 
 var app = builder.Build();
 app.UseMiddleware<ErroMiddleware>();

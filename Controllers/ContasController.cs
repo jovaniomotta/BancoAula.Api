@@ -54,9 +54,6 @@ public class ContasController : ControllerBase
 [ProducesResponseType(typeof(ContaResponseDto), StatusCodes.Status200OK)]
 [ProducesResponseType(StatusCodes.Status401Unauthorized)]
 [ProducesResponseType(StatusCodes.Status404NotFound)]
-    
-        
-    
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ContaResponseDto>> GetPorId(int id)=> Ok(await _service.GetPorIdAsync(id));                                                         
 
@@ -66,11 +63,20 @@ public class ContasController : ControllerBase
     /// <param name="nova">Dados da conta a ser criada.</param>
     /// <returns>A conta criada.</returns>
     [HttpPost]
-    public async Task<ActionResult<ContasDto>> Criar(ContasDto nova){
-       var conta = await _service.CriarAsync(nova);
-        return CreatedAtAction(nameof(GetPorId), new {id = conta.Numero}, conta);
+    public async Task<ActionResult<ContasDto>> Criar(ContasDto nova)
+    {
+        var tiposValidos = new[] { "Corrente", "Poupanca", "Salario" };
+
+        if (!tiposValidos.Contains(nova.Tipo))
+        {
+            return BadRequest("Tipo de conta inválido. Use: Corrente, Poupanca ou Salario.");
+        }
+
+        var conta = await _service.CriarAsync(nova);
+        return CreatedAtAction(nameof(GetPorId), new { id = conta.Numero }, conta);
     }
 
+  
 // [HttpPost("{id:int}/depositar")]
 //     public ActionResult<Conta> Depositar(int id, ValorDto valor)
 //     {
@@ -136,4 +142,27 @@ public class ContasController : ControllerBase
     [HttpGet("{id:int}/buscartransacoes")]
     public async Task<ActionResult<ContaResponseDto>> GetTransacoes(int id) => Ok(await _service.GetPorIdAsync(id));
 
+    /// <summary>
+    /// Realiza uma transferência entre duas contas bancárias.
+    /// </summary>
+    [HttpPost("transferir")]
+    public async Task<IActionResult> Transferir(TransferenciaDto transferencia)
+    {
+        await _service.TransferirAsync(transferencia.ContaOrigemId, transferencia.ContaDestinoId, transferencia.Valor);
+        return Ok(new { mensagem = "Transferência realizada com sucesso." });
+    }
+
+    /// <summary>
+    /// Obtém o extrato da conta com filtros opcionais de data e tipo.
+    /// </summary>
+    [HttpGet("{id:int}/extrato")]
+    public async Task<ActionResult<List<TransacaoResponseDto>>> GetExtrato(
+        int id,
+        [FromQuery] DateTime? dataInicio,
+        [FromQuery] DateTime? dataFim,
+        [FromQuery] string? tipo)
+    {
+        var extrato = await _service.GetExtratoAsync(id, dataInicio, dataFim, tipo);
+        return Ok(extrato);
+    }
 }
